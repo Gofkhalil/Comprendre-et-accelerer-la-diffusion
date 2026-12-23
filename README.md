@@ -1,54 +1,186 @@
 # FastDiffusion AI Studio
 
-Projet 4 — Comprendre et accélérer la diffusion | EMSI · 5IASDR G4
+Génération conditionnelle d’images avec DDPM et DDIM.
 
-Rafik Mohamed Khalil · Ilias Farah · Taha Akajjaj
+![Interface de génération](assets/studio.png)
 
-Un U-Net conditionnel compact (903 777 paramètres), entraîné sur cinq classes de Fashion-MNIST. Le studio permet de générer une image, de visualiser le débruitage, de comparer DDPM et DDIM à bruit initial commun, et d'étudier l'effet de la guidance.
+## Sommaire
 
-## Démarrer l'application
+- [Présentation](#présentation)
+- [Architecture](#architecture)
+- [Données et entraînement](#données-et-entraînement)
+- [Génération et guidance](#génération-et-guidance)
+- [Évaluation et résultats](#évaluation-et-résultats)
+- [Application](#application)
+- [Installation et utilisation](#installation-et-utilisation)
+- [Organisation du dépôt](#organisation-du-dépôt)
+- [Limites et références](#limites-et-références)
 
-1. Installer Python 3.12 64 bits (3.11 ou 3.13 également pris en charge) sous Windows.
-2. Exécuter `DEMARRER.bat` : le lanceur crée le venv local et installe les dépendances. Option CPU : `DEMARRER.bat -CPU`.
-3. Ouvrir http://127.0.0.1:7860.
-4. Dans **Modèle & données**, importer l'archive de poids de référence locale `FastDiffusion_resultats_local_RTX5070Ti.zip`, ou celle de Colab `FastDiffusion_resultats_colab_T4.zip`. Les deux archives sont à récupérer dans les assets de la Release du dépôt (à publier par l'équipe avec ces noms). Ne charger que des poids de confiance.
-5. Choisir Basket, DDIM 25, guidance 3, seed 42, puis générer.
+## Présentation
 
-Le graphique Benchmark intégré au Studio affiche les résultats historiques de la RTX 5070 Ti. Les mesures en direct dépendent du checkpoint et du GPU réellement chargés. Voir [README_STUDIO.md](README_STUDIO.md).
+FastDiffusion AI Studio est un laboratoire de génération conditionnelle d’images qui étudie le compromis entre vitesse, qualité statistique, respect de classe et diversité. Un U-Net compact est entraîné de zéro sur Fashion-MNIST, puis les mêmes poids sont utilisés avec DDPM et DDIM. Une application web locale permet de visualiser le débruitage et de comparer les configurations.
 
-## Résultats mesurés
+| Qualité statistique optimale | Accélération maximale | Respect de classe maximal |
+| :---: | :---: | :---: |
+| **2,93 FD** | **13,53×** | **99,8 %** |
+| DDPM 200 | DDIM 10 | DDIM 25, guidance 3 |
 
-| Mesure | RTX 5070 Ti Laptop | Colab Tesla T4 |
-|---|---:|---:|
-| MSE validation, époque 30 | 0,0598 | 0,0603 |
-| CNN, accuracy sur test réel | 98,1 % | 98,1 % |
-| DDPM 200, ms/image | 52,20 | 47,35 |
-| DDIM 10, ms/image | 3,86 | 3,38 |
-| Accélération DDIM 10 | ×13,53 | ×14,01 |
-| Meilleure Feature FD (DDPM 200) | 2,93 | 2,77 |
-| Respect de classe (DDIM 25/g3) | 99,8 % | 99,6 % |
-| Pic mémoire réservée PyTorch, entraînement | 278 Mio | 270 Mio |
+## Architecture
 
-Les temps correspondent à un lot de 16, après préchauffage et synchronisation CUDA, médiane de trois essais. La Feature FD se calcule dans l'espace du CNN indépendant. À faible nombre de pas, la vitesse augmente tandis que la qualité statistique peut diminuer. Une guidance plus forte peut réduire la diversité. La mémoire réservée par PyTorch ne représente pas toute la VRAM utilisée.
+```mermaid
+flowchart TD
+ A[Fashion-MNIST] --> B[Préparation et bruitage]
+ B --> C[Entraînement U-Net]
+ C --> D[Validation et poids EMA]
+ D --> E[Checkpoint diffusion.pt]
+ E --> F[Moteur DDPM / DDIM]
+ G[Interface web] --> H[FastAPI]
+ H --> F
+ F --> I[Images et trajectoires]
+ I --> J[CNN indépendant]
+ I --> K[Galerie et exports]
+ J --> L[Respect de classe et caractéristiques]
+ L --> M[Benchmark : FD et diversité]
+ F --> N[Temps et accélération]
+```
 
-## Reproduire les expériences
+## Données et entraînement
 
-- **Option A** : ouvrir `FastDiffusion_Projet4_Complet.ipynb` dans Jupyter ou Colab, activer un GPU, exécuter les cellules dans l'ordre. Le notebook autonome écrit les sources et télécharge Fashion-MNIST. Le calcul de référence utilise 15 000 images train, 1 500 validation, 1 000 test, 200 pas de diffusion, 30 époques U-Net et 8 époques CNN. L'allocateur CUDA est plafonné à 11 Gio lorsqu'un GPU plus grand est disponible. L'exécution Colab fournie utilise un T4 de 14,563 Gio, avec un pic réservé PyTorch de 270 Mio.
-- **Option B** : exécuter les notebooks 01 à 05 dans le même environnement, dans l'ordre. Les résultats d'une nouvelle exécution peuvent remplacer les fichiers de travail à la racine `results/`. Les deux dossiers de référence doivent être conservés séparément.
-- Notebooks 06 et 07 : copies originales des exécutions sauvegardées. Le notebook 07 a été enregistré pendant l'évaluation, alors que le ZIP Colab exporté ensuite contient les sept lignes de benchmark final et les checkpoints. Les résultats complets sont disponibles dans `results/colab_t4/`.
+Fashion-MNIST : images en niveaux de gris de 28 × 28 pixels, normalisées entre −1 et 1.
 
-## Organisation
+| Classe | Train | Validation | Test |
+|---|---:|---:|---:|
+| T-shirt | 3 000 | 300 | 200 |
+| Pantalon | 3 000 | 300 | 200 |
+| Basket | 3 000 | 300 | 200 |
+| Sac | 3 000 | 300 | 200 |
+| Bottine | 3 000 | 300 | 200 |
+| **Total** | **15 000** | **1 500** | **1 000** |
 
-- `notebooks/` : préparation, baseline, entraînement, benchmark, démo et preuves d'exécution.
-- `src/` : modèle et fonctions expérimentales. `configs/` : hyperparamètres.
-- `data/` : fiche et script de téléchargement du dataset.
-- `results/local_rtx5070ti/` et `results/colab_t4/` : résultats complets, figures, environnement et paramètres.
-- `studio/` : API, moteur d'inférence, interface web et tests.
-- `demo/` : démo alternative Gradio et scénario vidéo (vidéo à ajouter).
-- `docs/` : fiche modèle et éthique. `report/` : rapport PDF et source LaTeX. `presentation/` : présentation HTML, compléter avec l'export PowerPoint.
+<p align="center"><img src="assets/dataset.png" width="650" alt="Exemples Fashion-MNIST" /></p>
 
-Voir [docs/MODEL_CARD.md](docs/MODEL_CARD.md) pour les limites et la provenance des résultats. Les données brutes et les checkpoints restent hors de Git.
+### Diffusion directe
 
-## Tests
+Le calendrier cosinus contrôle la quantité de bruit gaussien ajoutée à l’image. Le U-Net apprend à prédire ce bruit à partir de l’image bruitée, du timestep et de la classe.
 
-Après installation, `python -m unittest discover -s studio/tests -v` exécute les tests API et les contrôles numériques si PyTorch est disponible. La génération réelle nécessite les checkpoints ci-dessus.
+![Diffusion directe](assets/forward-diffusion.png)
+
+### Configuration du modèle
+
+| Paramètre | Valeur |
+|---|---|
+| Architecture | U-Net conditionnel, 903 777 paramètres |
+| Époques | 30 |
+| Optimiseur | AdamW |
+| Learning rate | 0,0003 |
+| Batch size | 64 |
+| EMA | 0,995 |
+| Masquage de classe | 15 % |
+| Précision | FP16 mixte |
+| Fonction de perte | MSE sur le bruit |
+
+La MSE de validation passe de 0,1685 à 0,0598. Les poids EMA sont sélectionnés sur la validation.
+
+![Courbes d’apprentissage](assets/training-loss.png)
+
+## Génération et guidance
+
+- **DDPM** : débruitage progressif en 200 étapes, avec composante aléatoire.
+- **DDIM** : transitions entre timesteps espacés ; dans cette implémentation, aucun bruit supplémentaire n’est ajouté pendant la génération.
+- **Classifier-Free Guidance** : combinaison des prédictions conditionnelle et non conditionnelle du même U-Net.
+
+`epsilon_guidé = epsilon_sans_classe + w × (epsilon_avec_classe − epsilon_sans_classe)`
+
+Une guidance de 0 ignore la classe, 1 suit la condition normale, et 3 renforce son influence. Une guidance plus élevée peut réduire la diversité.
+
+## Évaluation et résultats
+
+Sept configurations, 500 images générées chacune (100 par classe), comparées à 500 images réelles. Le CNN indépendant atteint 98,1 % sur 1 000 images réelles et extrait des vecteurs de 64 dimensions.
+
+- **Feature FD** : distance de Fréchet entre distributions de caractéristiques du CNN (différente du FID Inception standard).
+- **Respect de classe** : proportion des images reconnues dans la classe demandée.
+- **Diversité** : ratio des distances moyennes intra-classe générées/réelles ; cible proche de 1.
+- **Temps et accélération** : médiane de trois essais après préchauffage, lots de 16, référence DDPM 200.
+
+| Méthode | ms/image ↓ | Gain ↑ | FD ↓ | Classe ↑ | Diversité ≈ 1 |
+|---|---:|---:|---:|---:|---:|
+| DDPM 200 | 52,20 | 1,00× | **2,93** | 96,4 % | **0,924** |
+| DDIM 200 | 47,02 | 1,11× | 10,73 | 92,0 % | 1,127 |
+| DDIM 100 | 27,21 | 1,92× | 11,26 | 92,8 % | 1,123 |
+| DDIM 50 | 16,54 | 3,16× | 12,35 | 92,0 % | 1,120 |
+| DDIM 25 | 6,95 | 7,51× | 14,35 | 91,2 % | 1,136 |
+| DDIM 10 | **3,86** | **13,53×** | 26,75 | 87,2 % | 1,183 |
+| DDIM 25 G3 | 8,72 | 5,99× | 13,37 | **99,8 %** | 0,748 |
+
+Mesures sur NVIDIA RTX 5070 Ti Laptop. Guidance 1 sauf G3. Les temps en lot ne représentent pas la latence d’une image isolée dans le studio.
+
+![Exemples générés par les sept configurations](assets/generated-samples.png)
+
+## Application
+
+### Studio de génération
+
+Choix de la classe, de la graine, de la guidance et du nombre d’étapes. Visualisation de la trajectoire et prédiction de classe après génération.
+
+
+### Comparaison DDPM / DDIM
+
+![Comparaison](assets/comparison.png)
+
+### Benchmark
+
+![Benchmark](assets/benchmark.png)
+
+### Galerie et exports
+
+Historique des créations et export PNG, GIF ou ZIP.
+
+![Galerie](assets/gallery.png)
+
+### Modèle et GPU
+
+![Gestion du modèle](assets/model.png)
+
+## Installation et utilisation
+
+Prérequis : Windows, Python, PyTorch compatible avec le GPU CUDA pour l’accélération, et checkpoint compatible `diffusion.pt`.
+
+Depuis le dossier de l’application, lancer le script Windows fourni :
+
+```bat
+DEMARRER.bat
+```
+
+Ouvrir l’adresse locale indiquée par le serveur. Charger le checkpoint ou une archive de résultats compatible depuis le studio, puis choisir les paramètres de génération.
+
+Pour reproduire l’entraînement, ouvrir le notebook du projet, activer un environnement GPU et exécuter les cellules dans l’ordre : préparation des données, entraînement, évaluation et export des résultats. La compatibilité Colab/Kaggle reste à confirmer par une exécution effective.
+
+## Organisation du dépôt
+
+Structure proposée du dépôt :
+
+```text
+FastDiffusion-AI/
+├── README.md
+├── assets/       # Images du README
+├── notebooks/    # Entraînement et évaluation
+├── src/          # Code réutilisable
+├── configs/      # Paramètres des expériences
+├── data/         # Scripts et documentation des données
+├── results/      # Métriques et figures
+├── demo/         # Studio et vidéo
+├── report/       # Rapport final
+└── docs/         # Licences, fiche modèle et éthique
+```
+
+Les données lourdes et checkpoints volumineux doivent être distribués séparément plutôt que versionnés directement dans Git.
+
+## Limites et références
+
+L’étude porte sur cinq classes, des images 28 × 28 et un seul entraînement complet. Les métriques dépendent du CNN et la mémorisation n’a pas été testée. Les perspectives incluent plusieurs graines d’entraînement, des images plus complexes et des mesures répétées de latence interactive. Les images générées doivent être identifiées comme synthétiques.
+
+- Ho et al. (2020), [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239).
+- Song et al. (2020), [Denoising Diffusion Implicit Models](https://arxiv.org/abs/2010.02502).
+- Ho et Salimans (2022), [Classifier-Free Diffusion Guidance](https://arxiv.org/abs/2207.12598).
+- Xiao et al. (2017), [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist).
+
