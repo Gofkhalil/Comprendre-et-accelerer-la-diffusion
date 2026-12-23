@@ -1,0 +1,317 @@
+{
+  "source": "Notebook FastDiffusion_Projet4_Complet(2).ipynb exécuté",
+  "rows": [
+    {
+      "method": "DDPM",
+      "steps": 200,
+      "guidance": 1.0,
+      "name": "DDPM_200_g1",
+      "images": 500,
+      "batch_benchmark": 16,
+      "seconds_per_batch": 0.8351344000002427,
+      "std_seconds_batch": 0.10011604970907097,
+      "seconds_per_image": 0.05219590000001517,
+      "images_per_second": 19.158592916296286,
+      "feature_FD": 2.9325422184820127,
+      "class_accuracy": 0.9639999866485596,
+      "diversity_ratio": 0.9239451015177034,
+      "allocated_MiB": 36.4140625,
+      "reserved_MiB": 46.0,
+      "speedup_vs_DDPM": 1.0
+    },
+    {
+      "method": "DDIM",
+      "steps": 200,
+      "guidance": 1.0,
+      "name": "DDIM_200_g1",
+      "images": 500,
+      "batch_benchmark": 16,
+      "seconds_per_batch": 0.7522610999999415,
+      "std_seconds_batch": 0.04283064108924558,
+      "seconds_per_image": 0.047016318749996344,
+      "images_per_second": 21.269210916264637,
+      "feature_FD": 10.726861410558286,
+      "class_accuracy": 0.9200000166893005,
+      "diversity_ratio": 1.1268134940203245,
+      "allocated_MiB": 36.36572265625,
+      "reserved_MiB": 46.0,
+      "speedup_vs_DDPM": 1.1101656060645801
+    },
+    {
+      "method": "DDIM",
+      "steps": 100,
+      "guidance": 1.0,
+      "name": "DDIM_100_g1",
+      "images": 500,
+      "batch_benchmark": 16,
+      "seconds_per_batch": 0.435321599999952,
+      "std_seconds_batch": 0.05623237344360458,
+      "seconds_per_image": 0.027207599999997,
+      "images_per_second": 36.754436260460686,
+      "feature_FD": 11.260517021506303,
+      "class_accuracy": 0.9279999732971191,
+      "diversity_ratio": 1.1230738110834864,
+      "allocated_MiB": 36.36572265625,
+      "reserved_MiB": 46.0,
+      "speedup_vs_DDPM": 1.9184308796079377
+    },
+    {
+      "method": "DDIM",
+      "steps": 50,
+      "guidance": 1.0,
+      "name": "DDIM_50_g1",
+      "images": 500,
+      "batch_benchmark": 16,
+      "seconds_per_batch": 0.2646028999997725,
+      "std_seconds_batch": 0.024663526776949985,
+      "seconds_per_image": 0.01653768124998578,
+      "images_per_second": 60.46796917196961,
+      "feature_FD": 12.350791701358958,
+      "class_accuracy": 0.9200000166893005,
+      "diversity_ratio": 1.1199733936542997,
+      "allocated_MiB": 36.36572265625,
+      "reserved_MiB": 46.0,
+      "speedup_vs_DDPM": 3.1561800721041258
+    },
+    {
+      "method": "DDIM",
+      "steps": 25,
+      "guidance": 1.0,
+      "name": "DDIM_25_g1",
+      "images": 500,
+      "batch_benchmark": 16,
+      "seconds_per_batch": 0.11127249999981359,
+      "std_seconds_batch": 0.017137094958353277,
+      "seconds_per_image": 0.006954531249988349,
+      "images_per_second": 143.7911433645043,
+      "feature_FD": 14.352757684708422,
+      "class_accuracy": 0.9120000004768372,
+      "diversity_ratio": 1.1358594314842274,
+      "allocated_MiB": 36.36572265625,
+      "reserved_MiB": 46.0,
+      "speedup_vs_DDPM": 7.505308139941511
+    },
+    {
+      "method": "DDIM",
+      "steps": 10,
+      "guidance": 1.0,
+      "name": "DDIM_10_g1",
+      "images": 500,
+      "batch_benchmark": 16,
+      "seconds_per_batch": 0.0617245999997067,
+      "std_seconds_batch": 0.0002531720495901948,
+      "seconds_per_image": 0.0038577874999816686,
+      "images_per_second": 259.21593659701364,
+      "feature_FD": 26.745594342446793,
+      "class_accuracy": 0.871999979019165,
+      "diversity_ratio": 1.183320378049046,
+      "allocated_MiB": 36.36572265625,
+      "reserved_MiB": 46.0,
+      "speedup_vs_DDPM": 13.530009105027997
+    },
+    {
+      "method": "DDIM",
+      "steps": 25,
+      "guidance": 3.0,
+      "name": "DDIM_25_g3",
+      "images": 500,
+      "batch_benchmark": 16,
+      "seconds_per_batch": 0.13949860000002445,
+      "std_seconds_batch": 0.008574847397214353,
+      "seconds_per_image": 0.008718662500001528,
+      "images_per_second": 114.69649157767314,
+      "feature_FD": 13.365411756496997,
+      "class_accuracy": 0.9980000257492065,
+      "diversity_ratio": 0.7476017873813747,
+      "allocated_MiB": 50.34716796875,
+      "reserved_MiB": 66.0,
+      "speedup_vs_DDPM": 5.98668660474081
+    }
+  ],
+  "training": [
+    {
+      "epoch": 1,
+      "train_loss": 0.1743,
+      "val_loss": 0.1685,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.0994,
+      "val_loss": 0.0995,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0895,
+      "val_loss": 0.0828,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0822,
+      "val_loss": 0.0765,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0808,
+      "val_loss": 0.0731,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0777,
+      "val_loss": 0.0709,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0758,
+      "val_loss": 0.0692,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0749,
+      "val_loss": 0.0679,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.0749,
+      "val_loss": 0.0668,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0726,
+      "val_loss": 0.0659,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.0734,
+      "val_loss": 0.0652,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.0718,
+      "val_loss": 0.0646,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.0721,
+      "val_loss": 0.064,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.0714,
+      "val_loss": 0.0636,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.0696,
+      "val_loss": 0.0632,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.07,
+      "val_loss": 0.0628,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.0688,
+      "val_loss": 0.0625,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.0697,
+      "val_loss": 0.0621,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.0677,
+      "val_loss": 0.0619,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.07,
+      "val_loss": 0.0616,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.0679,
+      "val_loss": 0.0614,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.0663,
+      "val_loss": 0.0611,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.0666,
+      "val_loss": 0.0609,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.0679,
+      "val_loss": 0.0607,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.0688,
+      "val_loss": 0.0605,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.0662,
+      "val_loss": 0.0603,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.0666,
+      "val_loss": 0.0602,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.0662,
+      "val_loss": 0.06,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.0664,
+      "val_loss": 0.0599,
+      "reserved_MiB": 278.0
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.0653,
+      "val_loss": 0.0598,
+      "reserved_MiB": 278.0
+    }
+  ],
+  "cnn_accuracy": 0.981,
+  "device": "RTX 5070 Ti Laptop · CUDA 12.8",
+  "parameters": 903777,
+  "train_images": 15000
+}

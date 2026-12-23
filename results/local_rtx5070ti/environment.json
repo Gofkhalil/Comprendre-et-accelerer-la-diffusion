@@ -1,0 +1,8 @@
+{
+  "python": "3.13.12",
+  "torch": "2.11.0+cu128",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "total_gpu_GiB": 11.914,
+  "cuda": "12.8"
+}

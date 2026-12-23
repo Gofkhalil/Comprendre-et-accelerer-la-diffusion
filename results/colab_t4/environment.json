@@ -1,0 +1,8 @@
+{
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "total_gpu_GiB": 14.563,
+  "cuda": "13.0"
+}

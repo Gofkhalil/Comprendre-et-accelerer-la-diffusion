@@ -1,0 +1,24 @@
+{
+  "seed": 2026,
+  "class_ids": [
+    0,
+    1,
+    7,
+    8,
+    9
+  ],
+  "train_per_class": 3000,
+  "val_per_class": 300,
+  "test_per_class": 200,
+  "width": 32,
+  "T": 200,
+  "batch_size": 64,
+  "epochs": 30,
+  "classifier_epochs": 8,
+  "lr": 0.0003,
+  "condition_dropout": 0.15,
+  "ema": 0.995,
+  "generated_per_class": 100,
+  "benchmark_batch": 16,
+  "benchmark_repeats": 3
+}
